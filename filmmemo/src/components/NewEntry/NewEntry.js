@@ -3,12 +3,11 @@ import  Autocomplete  from '@mui/material/Autocomplete';
 import { useEffect, useState} from 'react';
 import TextField from '@mui/material/TextField';
 import Rating from '@mui/material/Rating';
-import { Button, CircularProgress } from '@mui/material';
+import { Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/material';
 import * as React from 'react';
-import { useFormState } from '../../shared/hooks/formstate-hook';
 import { FilmRecord } from '../../shared/models/FilmRecord';
 import FilmrecordContext from '../../shared/context/records-context';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 
 let dataModel = {
     country: '',
@@ -31,7 +30,12 @@ const NewEntry = () => {
     const [directors, setDirectors] = useState([]);
     const [isNewDirector, setIsNewDirector] = useState(false);
     const [newDirector, setNewDirector] = useState({name:'', country:''});
-    const [inputprocesser, payload] = useFormState();
+    const [isSavingDirector, setIsSavingDirector] = useState(false);
+    const [directorSaveError, setDirectorSaveError] = useState('');
+    const [directorSaveMessage, setDirectorSaveMessage] = useState('');
+    const [duplicateMatches, setDuplicateMatches] = useState([]);
+    const [isDuplicateDialogOpen, setIsDuplicateDialogOpen] = useState(false);
+    const [saveError, setSaveError] = useState('');
     const allrecords = React.useContext(FilmrecordContext)
     const getDirectors = async () => {
         const response = await fetch('http://localhost:5000/api/directors/alldirectors')
@@ -130,79 +134,84 @@ const NewEntry = () => {
         setIsNewDirector(true);
     }
 
-    const submitData = async () => {
-        inputprocesser(filmData)
-        console.log(payload)
-      const allvalidated = Object.values(payload).every(i => i.isValid === true)
-      
+    const submitData = async (confirmDuplicates = false) => {
+      const currentYear = new Date().getFullYear();
+      const titleValue = String(filmData.title || '').trim();
+      const posterValue = String(filmData.poster || '').trim();
+      const allvalidated = titleValue
+        && Number(filmData.yearFilm) > 1800
+        && Number(filmData.yearFilm) <= currentYear
+        && filmData.country
+        && filmData.directorid
+        && posterValue;
+
       if (!allvalidated) {
         alert('no todos los campos son validos')
         return
       }
 
       let record = new FilmRecord();
-      record.title = payload.title.value;
-      record.year = payload.yearFilm.value;
-      record.country = payload.country.value
-      record.director = payload.directorid.value;
-      record.rate = payload.rating? payload.rating.value : null
-      record.poster = payload.poster.value
+      record.title = titleValue;
+      record.year = filmData.yearFilm;
+      record.country = filmData.country;
+      record.director = filmData.directorid;
+      record.rate = filmData.rating || null;
+      record.poster = posterValue;
+      setSaveError('');
+      setIsLoading(true);
 
-
-
-      if (filmID){
         try{
-            setIsLoading(true);
-            record.id = filmID
-            const requestOptions = {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json'},
-                body: JSON.stringify(record)
-            };
+         if (filmID){
+           record.id = filmID
+           const requestOptions = {
+               method: 'POST',
+               headers: { 'Content-Type': 'application/json'},
+               body: JSON.stringify(record)
+           };
 
-            await fetch('http://localhost:5000/api/films/update', requestOptions)
-        } catch (e){
-            console.log(e)
+           const response = await fetch('http://localhost:5000/api/films/update', requestOptions);
+           if (!response.ok) {
+               throw new Error(`No se pudo guardar la película (${response.status}).`);
+           }
+           allrecords.update();
+           window.location.reload();
+         } else {
+           const requestOptions = {
+               method: 'POST',
+               headers: { 'Content-Type': 'application/json'},
+               body: JSON.stringify({...record, confirmDuplicates})
+           };
+           const response = await fetch('http://localhost:5000/api/films', requestOptions);
+
+           if (response.status === 409) {
+               const result = await response.json();
+               setDuplicateMatches(result.duplicates || []);
+               setIsDuplicateDialogOpen(true);
+               return;
+           }
+
+           if (!response.ok) {
+               throw new Error(`No se pudo guardar la película (${response.status}).`);
+           }
+
+           allrecords.update();
+           window.location.reload();
+         }
+        } catch (error){
+           setSaveError(error.message || 'No se pudo guardar la película.');
         } finally {
-            setIsLoading(false);
-            allrecords.update();
-            window.location.reload();
+           setIsLoading(false);
         }
-      } else {
-
-        if (allrecords.collection.find((film)=> film.title.toLowerCase() === payload.title.value.toLowerCase())){
-            alert(`ja existeix ${payload.title.value}`)
-            return;
-        }
-        
-        const requestOptions = {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json'},
-            body: JSON.stringify(record)
-        };
-        try{
-            setIsLoading(true);
-            await fetch('http://localhost:5000/api/films', requestOptions)
-        } catch (e){
-            console.log(e)
-        } finally {
-            setIsLoading(false);
-            allrecords.update();
-            window.location.reload();
-        }
-
-      }
-
-
     }
 
     const submitDirector = async () => {
-        console.log(newDirector);
         if (!newDirector.name || !newDirector.country){
-            alert('falta per omplir nom o pais del director')
+            setDirectorSaveError('falta per omplir nom o pais del director');
             return;
         }
 
+        setIsSavingDirector(true);
+        setDirectorSaveError('');
         const requestOptions = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json'},
@@ -210,13 +219,24 @@ const NewEntry = () => {
         };
 
         try {
-            await fetch('http://localhost:5000/api/directors', requestOptions)
-        } catch (e){
-            console.log(e)
-        } 
+            const response = await fetch('http://localhost:5000/api/directors', requestOptions);
+            if (!response.ok) {
+                throw new Error(`No se pudo guardar el director (${response.status}).`);
+            }
+            sessionStorage.setItem('newDirectorSaved', 'true');
+            window.location.reload();
+        } catch (error){
+            setDirectorSaveError(error.message || 'No se pudo guardar el director.');
+            setIsSavingDirector(false);
+        }
     }
 
     useEffect(()=>{
+        if (sessionStorage.getItem('newDirectorSaved') === 'true') {
+            sessionStorage.removeItem('newDirectorSaved');
+            setDirectorSaveMessage('guardat correctament');
+        }
+
         (async() => {
             const response = await fetch('http://localhost:5000/api/films/countries');
             const countries = await response.json();
@@ -239,6 +259,7 @@ const NewEntry = () => {
 
     return (
     <React.Fragment>
+      {directorSaveMessage && <p role="status">{directorSaveMessage}</p>}
 
       <div className={classes.flex}>
         <div className={classes.wrapper}>
@@ -259,9 +280,15 @@ const NewEntry = () => {
                     {directorName}
                     {directorCountry}
                 </div>
-                <div className={classes.sendDir} onClick={submitDirector}>
-                    Enviar
-                </div>
+                <button
+                    type="button"
+                    className={classes.sendDir}
+                    onClick={submitDirector}
+                    disabled={isSavingDirector}
+                >
+                    {isSavingDirector ? 'Guardant...' : 'Enviar'}
+                </button>
+                {directorSaveError && <p role="alert">{directorSaveError}</p>}
             </div>}
             </div>
             <div className={classes.half}>
@@ -282,8 +309,41 @@ const NewEntry = () => {
      
      <div className={classes.submit}>      
      {isLoading && <CircularProgress/>}
-     <Button variant="contained" onClick={submitData}>Enviar</Button>
+     {saveError && <p role="alert">{saveError}</p>}
+     <Button variant="contained" onClick={() => submitData()} disabled={isLoading}>Enviar</Button>
     </div>
+
+    <Dialog
+        open={isDuplicateDialogOpen}
+        onClose={() => setIsDuplicateDialogOpen(false)}
+        aria-labelledby="duplicate-film-dialog-title"
+        PaperProps={{ className: classes.duplicateDialog }}
+    >
+        <DialogTitle id="duplicate-film-dialog-title" className={classes.duplicateDialogTitle}>
+            Posibles coincidencias
+        </DialogTitle>
+        <DialogContent className={classes.duplicateDialogContent}>
+            <p>He encontrado registros que podrían corresponder a esta película:</p>
+            <ul className={classes.duplicateList}>
+                {duplicateMatches.map((film) => (
+                    <li key={film.id}>
+                        <Link to={`/film/${film.id}`}>{film.title}</Link>
+                        <div>
+                            Año: {film.yearFilm || 'desconocido'} · Director: {film.directorname || 'desconocido'}
+                        </div>
+                        <div>{film.reasons.join('; ')}</div>
+                    </li>
+                ))}
+            </ul>
+            <p>¿Seguro que quieres guardar igualmente?</p>
+        </DialogContent>
+        <DialogActions className={classes.duplicateDialogActions}>
+            <Button className={classes.cancelDuplicateButton} onClick={() => setIsDuplicateDialogOpen(false)}>No</Button>
+            <Button className={classes.confirmDuplicateButton} onClick={() => submitData(true)} disabled={isLoading}>
+                Sí, guardar
+            </Button>
+        </DialogActions>
+    </Dialog>
     </React.Fragment>
 
     )

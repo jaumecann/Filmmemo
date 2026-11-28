@@ -26,3 +26,95 @@
     margin: 0 1em;
     font-family: 'Racing Sans One';
 }
+
+.highestMonth{
+    background-color: #f28c28;
+}
+
+.monthWins{
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    padding: 4px 4px 2px;
+    width: 100px;
+    max-width: 100px;
+    min-height: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
+    gap: 1px;
+    row-gap: 3px;
+    border: 1px solid #b96c36;
+    border-radius: 4px;
+    background-color: #f6e8c8;
+    color: #704221;
+    font-family: 'Racing Sans One';
+    font-size: 0.8em;
+    line-height: 1;
+}
+
+.monthColumn{
+    position: relative;
+}
+
+.monthWins > span{
+    flex: 0 0 16px;
+    text-align: center;
+}
+
+.trophyCup{
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 14px;
+}
+
+.trophyBowl{
+    position: relative;
+    box-sizing: border-box;
+    width: 8px;
+    height: 6px;
+    border: 1px solid #8a5a00;
+    border-radius: 1px 1px 5px 5px;
+    background: linear-gradient(135deg, #ffe58a, #d99a16);
+}
+
+.trophyBowl::before,
+.trophyBowl::after{
+    position: absolute;
+    top: 1px;
+    width: 3px;
+    height: 3px;
+    border: 1px solid #8a5a00;
+    content: "";
+}
+
+.trophyBowl::before{
+    left: -5px;
+    border-right: 0;
+    border-radius: 3px 0 0 3px;
+}
+
+.trophyBowl::after{
+    right: -5px;
+    border-left: 0;
+    border-radius: 0 3px 3px 0;
+}
+
+.trophyStem{
+    width: 2px;
+    height: 3px;
+    background-color: #b87908;
+}
+
+.trophyBase{
+    width: 8px;
+    height: 2px;
+    border-radius: 1px;
+    background-color: #8a5a00;
+}

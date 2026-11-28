@@ -36,3 +36,79 @@
 .ranker {
     font-family: 'Racing Sans One';
 }
+
+.selectedDay{
+    outline: 2px solid #b96c36;
+    outline-offset: 1px;
+}
+
+.dayLists{
+    display: flex;
+    gap: 2em;
+    align-items: flex-start;
+    margin-top: 2em;
+}
+
+.dayRankList{
+    flex: 0 0 auto;
+}
+
+.dayRankButton{
+    display: block;
+    width: 100%;
+    padding: 1px 4px;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+}
+
+.dayRankButton:hover,
+.selectedRanker{
+    outline: 2px solid #b96c36;
+    outline-offset: -1px;
+}
+
+.dayPosters{
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.dayPosters h3{
+    margin: 0 0 8px;
+    font-family: 'Racing Sans One';
+}
+
+.dayPosterGrid{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dayPosterButton{
+    width: 64px;
+    height: 96px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    border-radius: 3px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.dayPosterButton img{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 700px){
+    .dayLists{
+        flex-wrap: wrap;
+        gap: 1em;
+    }
+
+    .dayPosters{
+        flex-basis: 100%;
+    }
+}

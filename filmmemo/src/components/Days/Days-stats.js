@@ -2,6 +2,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import classes from './Days-stats.module.css';
 import FilmrecordContext from '../../shared/context/records-context';
+import { useNavigate } from 'react-router-dom';
 
 
 
@@ -28,6 +29,8 @@ export const DayStats = () => {
     const [sortedDays, setSortedDays] = useState([]);
     const context = React.useContext(FilmrecordContext);
     const [daysByAvg, setDaysByAvg] = useState([]);
+    const [selectedDay, setSelectedDay] = useState(null);
+    const navigate = useNavigate();
 
     const wholeYearRecords = useCallback(async () => {
         const response = await fetch (`http://localhost:5000/api/days/dayrecords`);
@@ -146,6 +149,27 @@ export const DayStats = () => {
         }
     }
 
+    const getRatedDay = (ratedate) => {
+        if (typeof ratedate !== 'string') {
+            return '';
+        }
+
+        const isoDate = ratedate.match(/^\d{4}-(\d{2})-(\d{2})/);
+        if (isoDate) {
+            return `${isoDate[1]}-${isoDate[2]}`;
+        }
+
+        const parsedDate = new Date(ratedate);
+        if (Number.isNaN(parsedDate.getTime())) {
+            return '';
+        }
+        return `${String(parsedDate.getMonth() + 1).padStart(2, '0')}-${String(parsedDate.getDate()).padStart(2, '0')}`;
+    };
+
+    const selectedDayFilms = selectedDay
+        ? context.collection.filter((film) => getRatedDay(film.ratedate) === selectedDay.day_month)
+        : [];
+
     return (
         <React.Fragment>
             <div style={{ display: 'flex', flexWrap: 'wrap' }}>
@@ -158,7 +182,25 @@ export const DayStats = () => {
                                 .map((mday) => (
                                     <div
                                         key={`${mday.month}-${mday.day}`}
-                                        className={classes.daybox}
+                                        className={`${classes.daybox} ${selectedDay?.day_month === `${String(mday.month).padStart(2, '0')}-${String(mday.day).padStart(2, '0')}` ? classes.selectedDay : ''}`}
+                                        role="button"
+                                        tabIndex={0}
+                                        aria-pressed={selectedDay?.day_month === `${String(mday.month).padStart(2, '0')}-${String(mday.day).padStart(2, '0')}`}
+                                        onClick={() => setSelectedDay({
+                                            day: mday.day,
+                                            month: mday.month,
+                                            day_month: `${String(mday.month).padStart(2, '0')}-${String(mday.day).padStart(2, '0')}`,
+                                        })}
+                                        onKeyDown={(event) => {
+                                            if (event.key === 'Enter' || event.key === ' ') {
+                                                event.preventDefault();
+                                                setSelectedDay({
+                                                    day: mday.day,
+                                                    month: mday.month,
+                                                    day_month: `${String(mday.month).padStart(2, '0')}-${String(mday.day).padStart(2, '0')}`,
+                                                });
+                                            }
+                                        }}
                                         style={{
                                             border: '1px solid #000',
                                             width: '15px',
@@ -181,21 +223,61 @@ export const DayStats = () => {
                     </div>
                 ))}
             </div>
-            <section style={{display:'flex', fontSize:'12px', marginTop:'2em'}}>
-                    <div>
+            <section className={classes.dayLists} style={{fontSize:'12px'}}>
+                    <div className={classes.dayRankList}>
                  {sortedDays.sort((a,b) => b.totalFilms - a.totalFilms).map((day) => 
-                 <div key={`${day.day}-${day.month}`} className={classes.ranker} style={{backgroundColor:`${calculateMonthColor(day.month)}`}}>{day.day}-{namify(day.month)}
+                 <button
+                    type="button"
+                    key={`${day.day}-${day.month}`}
+                    className={`${classes.ranker} ${classes.dayRankButton} ${selectedDay?.day === day.day && selectedDay?.month === day.month ? classes.selectedRanker : ''}`}
+                    style={{backgroundColor:`${calculateMonthColor(day.month)}`}}
+                    onClick={() => setSelectedDay({
+                        day: day.day,
+                        month: day.month,
+                        day_month: `${String(day.month).padStart(2, '0')}-${String(day.day).padStart(2, '0')}`,
+                    })}
+                 >{day.day}-{namify(day.month)}
                     <span style={{fontSize:'14px', color:'white', textShadow:'1px 1px 3px black'}}> {day.totalFilms}</span>
-                    </div>                              
+                    </button>
                     )
                      }
                 </div>
 
-                 <div style={{marginLeft:'2em'}}>
-                     {daysByAvg.map((day) => <div key={day.id} className={classes.ranker} style={{backgroundColor:`${calculateMonthColor(day.month)}`}}>
+                 <div className={classes.dayRankList}>
+                     {daysByAvg.map((day) => <button
+                        type="button"
+                        key={day.id}
+                        className={`${classes.ranker} ${classes.dayRankButton} ${selectedDay?.day_month === `${day.id.slice(2)}-${day.id.slice(0, 2)}` ? classes.selectedRanker : ''}`}
+                        style={{backgroundColor:`${calculateMonthColor(day.month)}`}}
+                        onClick={() => setSelectedDay({
+                            day: Number(day.id.slice(0, 2)),
+                            month: Number(day.id.slice(2)),
+                            day_month: `${day.id.slice(2)}-${day.id.slice(0, 2)}`,
+                        })}
+                     >
                             {day.id.slice(0,2)}-{namify(+day.id.slice(2))} {day.avrg.toFixed(2)}
-                     </div>)}
+                     </button>)}
                 </div>
+                <aside className={classes.dayPosters}>
+                    {selectedDay && (
+                        <>
+                            <h3>{selectedDay.day}-{namify(selectedDay.month)}</h3>
+                            <div className={classes.dayPosterGrid}>
+                                {selectedDayFilms.map((film) => (
+                                    <button
+                                        type="button"
+                                        key={film.id}
+                                        className={classes.dayPosterButton}
+                                        aria-label={`Ver ${film.title}`}
+                                        onClick={() => navigate(`/film/${film.id}`)}
+                                    >
+                                        <img src={`/assets/${film.poster}`} alt={film.title} />
+                                    </button>
+                                ))}
+                            </div>
+                        </>
+                    )}
+                </aside>
             </section>
    
         </React.Fragment>

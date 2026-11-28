@@ -12,7 +12,12 @@
 
 .inputs {
     background-color: #ffffff;
-    font-family: Racing Sans One !important;
+    font-family: 'Racing Sans One', sans-serif !important;
+}
+
+.inputs :global(.MuiInputBase-input),
+.inputs :global(.MuiInputLabel-root) {
+    font-family: 'Racing Sans One', sans-serif !important;
 }
 
 .countries {
@@ -42,6 +47,7 @@
     background-color: #d79173;
     padding: 10px;
     border-radius: 20px;
+    font-family: 'Racing Sans One', sans-serif;
 }
 
 .sendDir {
@@ -49,6 +55,15 @@
     color: white;
     text-shadow: 1px 1px black;
     cursor: pointer;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font-size: inherit;
+}
+
+.sendDir:disabled {
+    cursor: wait;
+    opacity: 0.7;
 }
 
 .flex {
@@ -68,6 +83,71 @@
 
 .submit {
     text-align: center;
+    font-family: 'Racing Sans One', sans-serif;
+}
+
+.submit :global(.MuiButton-root) {
+    font-family: 'Racing Sans One', sans-serif;
+}
+
+.duplicateDialog {
+    background-color: #000000;
+    color: #ffffff;
+    border: 2px solid #f2d600;
+    border-radius: 8px;
+    font-family: 'Racing Sans One', sans-serif;
+}
+
+.duplicateDialogTitle {
+    color: #f2d600;
+    border-bottom: 1px solid #f2d600;
+    font-family: 'Racing Sans One', sans-serif;
+}
+
+.duplicateDialogContent {
+    background-color: #ffffff;
+    color: #000000;
+    font-family: 'Racing Sans One', sans-serif;
+}
+
+.duplicateList {
+    padding-left: 1.5em;
+}
+
+.duplicateList li {
+    margin-bottom: 0.75em;
+    padding: 0.65em 0.75em;
+    border-left: 3px solid #f2d600;
+    background-color: #ffffff;
+    color: #000000;
+}
+
+.duplicateList a {
+    color: #806d00;
+    text-decoration: underline;
+}
+
+.duplicateDialogActions {
+    border-top: 1px solid #333333;
+    font-family: 'Racing Sans One', sans-serif;
+}
+
+.cancelDuplicateButton,
+.confirmDuplicateButton {
+    font-family: 'Racing Sans One', sans-serif !important;
+}
+
+.cancelDuplicateButton {
+    color: #ffffff !important;
+}
+
+.confirmDuplicateButton {
+    color: #000000 !important;
+    background-color: #f2d600 !important;
+}
+
+.confirmDuplicateButton:hover {
+    background-color: #ffeb3b !important;
 }
 
 /* input {

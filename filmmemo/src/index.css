@@ -10,6 +10,14 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.MuiAutocomplete-root .MuiInputBase-input,
+.MuiAutocomplete-root .MuiInputLabel-root,
+.MuiAutocomplete-popper .MuiAutocomplete-option,
+.MuiAutocomplete-popper .MuiAutocomplete-noOptions,
+.MuiAutocomplete-popper .MuiAutocomplete-loading {
+  font-family: 'Racing Sans One', sans-serif;
+}
+
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;

@@ -34,7 +34,7 @@ const LookupFilm = () => {
             isOptionEqualToValue={(option, value) => option.title === value.title}
             renderInput={(params) => <TextField {...params} InputProps={{
                 ...params.InputProps,
-                style: {fontFamily: 'Acme'}
+                style: {fontFamily: 'Racing Sans One'}
             }} label="Film"/>}
             sx={{border:'3px solid black', borderRadius:'10px', backgroundColor:'#f2d600'}}
             filterOptions={(options, state) => {
@@ -48,7 +48,7 @@ const LookupFilm = () => {
             return options;
             }}
             renderOption={(props, option) => (
-            <li style={{fontFamily:'Acme'}} {...props} key={option.id}>
+            <li {...props} key={option.id}>
             {option.title}
             </li>
              )}

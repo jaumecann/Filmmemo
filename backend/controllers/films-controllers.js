@@ -94,7 +94,20 @@ const getTop = async (req, res, next) => {
 const insert = async (req, res, next) => {
 
     let [ratedate, ratehour] = timeFieldsForNow();
-    const {title, year, country, director, rate, poster} = req.body
+    const {title, year, country, director, rate, poster, confirmDuplicates} = req.body
+
+    try {
+        const allFilms = await sqlquery(querystrings.getAllWithNotSeen);
+        const duplicates = findFilmDuplicates(allFilms.recordset, {title, year, director});
+
+        if (duplicates.length > 0 && confirmDuplicates !== true) {
+            res.status(409).json({duplicates});
+            return;
+        }
+    } catch (e) {
+        return next(e);
+    }
+
     let query = '';
     let updateDayRecord = '';
     console.log(rate)
@@ -113,13 +126,60 @@ const insert = async (req, res, next) => {
     
     try {
         const record = await sqlquery(query);
-        await sqlquery(updateDayRecord)
+        if (updateDayRecord) {
+            await sqlquery(updateDayRecord)
+        }
         res.sendStatus(200);
     }
     catch (e) {
         return next(e);
     }
    
+}
+
+const normalizeFilmTitle = (title) => String(title || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+
+const findFilmDuplicates = (films, candidate) => {
+    const title = normalizeFilmTitle(candidate.title);
+    const director = String(candidate.director || '');
+    const year = String(candidate.year || '').trim();
+
+    return films.reduce((matches, film) => {
+        const existingTitle = normalizeFilmTitle(film.title);
+        const sameTitle = title === existingTitle;
+        const sameDirector = String(film.directorid || '') === director;
+        const reasons = [];
+
+        if (sameTitle) {
+            reasons.push('Título completo repetido');
+        }
+
+        if (sameDirector && !sameTitle && title.length >= 3 && existingTitle.length >= 3
+            && (title.includes(existingTitle) || existingTitle.includes(title))) {
+            reasons.push('Título parcialmente coincidente con este director');
+        }
+
+        if (sameDirector && year && String(film.yearFilm || '').trim() === year) {
+            reasons.push('Ya existe un registro de este director en ese año');
+        }
+
+        if (reasons.length > 0) {
+            matches.push({
+                id: film.id,
+                title: film.title,
+                yearFilm: film.yearFilm,
+                directorname: film.directorname,
+                reasons
+            });
+        }
+
+        return matches;
+    }, []);
 }
 
 const update = async (req, res, next) => {
