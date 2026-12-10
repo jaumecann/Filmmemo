@@ -27,6 +27,278 @@
     height:10px;
 }
 
+.countryYearButtons{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 12px;
+}
+
+.countryYearButton{
+    padding: 4px 10px;
+    border: 1px solid #222222;
+    border-radius: 5px;
+    background-color: #ffffff;
+    color: #222222;
+    font-family: 'Racing Sans One', sans-serif;
+    cursor: pointer;
+}
+
+.countryYearButton:hover{
+    background-color: #f9e382;
+}
+
+.countryYearButtonActive{
+    border-color: #222222;
+    background-color: #f2d600;
+    color: #000000;
+    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.countryEvolutionNote{
+    margin: 4px 0 12px;
+    font-family: 'Acme';
+    font-size: 11px;
+}
+
+.countryEvolutionScroller{
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.countryEvolutionGrid{
+    width: max-content;
+}
+
+.countryEvolutionHeader,
+.countryEvolutionRow{
+    display: grid;
+    align-items: center;
+    width: max-content;
+}
+
+.countryEvolutionHeader{
+    min-height: 28px;
+    background-color: #e8dfbf;
+    font-family: 'Racing Sans One';
+    font-size: 11px;
+}
+
+.countryEvolutionYear{
+    text-align: center;
+}
+
+.countryEvolutionRow{
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.countryEvolutionCountry{
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    gap: 3px 7px;
+    width: 190px;
+    min-height: 82px;
+    padding: 5px 8px;
+    background-color: #f1eee0;
+    font-family: 'Acme';
+    font-size: 12px;
+}
+
+.countryEvolutionCountryHeader{
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    box-sizing: border-box;
+    width: 190px;
+    padding-left: 8px;
+    background-color: #e8dfbf;
+}
+
+.countryEvolutionCountry img{
+    grid-row: span 2;
+    width: 24px;
+    height: auto;
+    max-height: 18px;
+    object-fit: contain;
+}
+
+.countryEvolutionCountry small{
+    color: #555555;
+    font-size: 10px;
+}
+
+.countryEvolutionCell{
+    display: flex;
+    box-sizing: border-box;
+    width: 56px;
+    height: 82px;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 4px;
+}
+
+.countryEvolutionPoster{
+    display: block;
+    width: 48px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 2px;
+}
+
+.countryEvolutionLowRated::after{
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 2px;
+    background-color: rgba(210, 0, 0, 0.42);
+    content: '';
+    pointer-events: none;
+}
+
+.countryEvolutionPosterButton{
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 48px;
+    height: 72px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.countryEvolutionPosterButton:focus-visible{
+    outline: 2px solid #286f5e;
+    outline-offset: 2px;
+}
+
+.countryEvolutionTieBadge{
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    z-index: 2;
+    padding: 1px 3px;
+    border-radius: 3px;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: #ffffff;
+    font-family: 'Acme';
+    font-size: 9px;
+    line-height: 1.2;
+}
+
+.countryEvolutionMainTitle{
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    display: -webkit-box;
+    overflow: hidden;
+    box-sizing: border-box;
+    max-height: 28px;
+    padding: 2px;
+    background-color: rgba(0, 0, 0, 0.78);
+    color: #ffffff;
+    font-family: 'Acme';
+    font-size: 7px;
+    line-height: 1.15;
+    text-align: left;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    opacity: 0;
+}
+
+.countryEvolutionPosterButton:hover .countryEvolutionMainTitle,
+.countryEvolutionPosterButton:focus-visible .countryEvolutionMainTitle,
+.countryEvolutionPosterFrame:hover .countryEvolutionMainTitle{
+    opacity: 1;
+}
+
+.countryEvolutionTooltip{
+    position: fixed;
+    z-index: 20;
+    box-sizing: border-box;
+    width: 280px;
+    max-width: calc(100vw - 16px);
+    padding: 8px;
+    border: 1px solid #b96c36;
+    border-radius: 5px;
+    background-color: #fcf9e6;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+    font-family: 'Acme';
+    font-size: 11px;
+    pointer-events: auto;
+}
+
+.countryEvolutionTooltipFilms{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 44px);
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.countryEvolutionTooltipFilm{
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 44px;
+    height: 66px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.countryEvolutionTooltipFilm:focus-visible{
+    outline: 2px solid #286f5e;
+    outline-offset: 2px;
+}
+
+.countryEvolutionTooltipFilm img{
+    display: block;
+    width: 44px;
+    height: 66px;
+    object-fit: cover;
+    border-radius: 2px;
+}
+
+.countryEvolutionTooltipFilm span{
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: -webkit-box;
+    overflow: hidden;
+    box-sizing: border-box;
+    max-height: 28px;
+    padding: 2px;
+    background-color: rgba(0, 0, 0, 0.78);
+    color: #ffffff;
+    font-size: 7px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.countryEvolutionEmpty{
+    display: block;
+    box-sizing: border-box;
+    width: 48px;
+    height: 72px;
+    border: 1px solid rgba(0, 0, 0, 0.28);
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
 .total_country{
     margin: 2em;
     background-color: rgba(175, 175, 175, 0.449);
@@ -53,6 +325,8 @@
 
 .tabs{
     display:flex;
+    flex-wrap: wrap;
+    gap: 4px;
     font-family: "Racing Sans One";
     justify-content: left;
     margin-top: -38px;

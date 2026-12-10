@@ -1,0 +1,109 @@
+.timelineSection{
+    margin-top: 16px;
+    padding: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.65);
+}
+
+.timelineTitle{
+    margin: 0 0 8px;
+    font-family: 'Racing Sans One', sans-serif;
+    font-size: 15px;
+}
+
+.timelineScroller{
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.timelineChart{
+    position: relative;
+    min-width: 100%;
+    font-family: 'Racing Sans One', sans-serif;
+}
+
+.ratingLabel{
+    position: absolute;
+    left: 5px;
+    width: 20px;
+    font-size: 11px;
+    text-align: right;
+}
+
+.ratingAxisTitle{
+    position: absolute;
+    top: 26px;
+    left: 4px;
+    font-size: 10px;
+}
+
+.ratingGridline{
+    position: absolute;
+    height: 1px;
+    background-color: rgba(0, 0, 0, 0.15);
+}
+
+.timelineAxis{
+    position: absolute;
+    height: 2px;
+    background-color: #222222;
+}
+
+.yearTick{
+    position: absolute;
+    width: 46px;
+    margin-left: -23px;
+    font-size: 10px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.timelinePoster{
+    position: absolute;
+    z-index: 1;
+    width: 28px;
+    height: 42px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #333333;
+    border-radius: 2px;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.timelinePoster img{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.timelinePoster:hover,
+.timelinePoster:focus-visible{
+    z-index: 3;
+    transform: scale(1.35);
+    outline: 2px solid #f2d600;
+}
+
+.unratedPoster{
+    opacity: 0.38;
+}
+
+.timelinePoint{
+    position: absolute;
+    z-index: 2;
+    width: 8px;
+    height: 8px;
+    border: 1px solid #ffffff;
+    border-radius: 50%;
+    background-color: #d47700;
+    box-shadow: 0 0 0 1px #222222;
+    pointer-events: none;
+}
+
+.unratedPoint{
+    background-color: #777777;
+    border-style: dashed;
+}

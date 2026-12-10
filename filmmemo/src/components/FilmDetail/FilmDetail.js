@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom"
 import { transformData } from "../../shared/helpers";
 import classes from './FilmDetail.module.css';
 import  Icon  from '@mui/material/Icon';
+import DirectorTimeline from '../Directors/DirectorTimeline';
 
 
 const FilmDetail = () => {
@@ -83,6 +84,12 @@ const FilmDetail = () => {
                             </div>
                     )}
                 </div>}
+            {fullRecordDb && filmData && (
+                <DirectorTimeline
+                    films={fullRecordDb.filter((film) => film.directorid === filmData.directorid)}
+                    directorName={filmData.directorname}
+                />
+            )}
             </section>
         </div>
     )

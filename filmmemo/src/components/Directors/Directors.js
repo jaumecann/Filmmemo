@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import classes from './Directors.module.css';
 import { useState,useEffect } from "react";
 import { Pagination } from "@mui/material";
-import FilmrecordContext from '../../shared/context/records-context';
 import  Autocomplete  from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
+import DirectorTimeline from './DirectorTimeline';
 
 const Directors = () => {
 
@@ -14,10 +14,12 @@ const Directors = () => {
     const [totalPages, setTotalPages] = React.useState(0);
     const [page, setPage] = React.useState(1);
     const itemsPerPage = 30;
-    const allrecords = React.useContext(FilmrecordContext);
     const [selectedDirectors, setSelectedDirectors] = useState([]);
     const [countryList, setCountryList] = useState([]);
     const [selectedCountry, setSelectedCountry] = useState('');
+    const [directorFilms, setDirectorFilms] = useState([]);
+    const [filmsLoading, setFilmsLoading] = useState(true);
+    const [filmsError, setFilmsError] = useState('');
     const navigate = useNavigate();
 
     const handleBestDirectorSearch = async () => {
@@ -53,7 +55,7 @@ const Directors = () => {
         setSelectedCountry(value.countryid)
       }
 
-    const showFilms = (director, film_ids) => {
+    const showFilms = (director) => {
         setSelectedDirectors((previous) => {
         if(previous.includes(director)){
             return previous.filter(id => id !== director)
@@ -61,12 +63,6 @@ const Directors = () => {
             return [...previous, director]
         }
         })
-        let filmsOfSelectedDirector = film_ids.split(',');
-        filmsOfSelectedDirector = filmsOfSelectedDirector.map(f => +f)
-        let filmsItems = allrecords.collection.filter((record) => 
-           filmsOfSelectedDirector.includes(record.id)
-        )
-        
     }
 
     const country = <Autocomplete
@@ -92,12 +88,29 @@ const Directors = () => {
 
       useEffect(()=>{
         (async() => {
-            const response = await fetch('http://localhost:5000/api/films/countries');
-            const countries = await response.json();
-            setCountryList(countries);
-        })();
+              try {
+                  const [countryResponse, filmsResponse] = await Promise.all([
+                      fetch('http://localhost:5000/api/films/countries'),
+                      fetch('http://localhost:5000/api/films/getAllPlus')
+                  ]);
+                  if (!countryResponse.ok || !filmsResponse.ok) {
+                      throw new Error('No se pudieron cargar los datos de directores.');
+                  }
+
+                  const [countries, films] = await Promise.all([
+                      countryResponse.json(),
+                      filmsResponse.json()
+                  ]);
+                  setCountryList(countries);
+                  setDirectorFilms(films);
+              } catch (error) {
+                  setFilmsError(error.message || 'No se pudieron cargar las películas.');
+              } finally {
+                  setFilmsLoading(false);
+              }
+          })();
     
-    },[]);
+      },[]);
 
     return (
         <React.Fragment>
@@ -115,17 +128,27 @@ const Directors = () => {
             <div className={classes.list}>
                 {bestDirectors.slice((page-1)*itemsPerPage, page*itemsPerPage).map((item, idx) => 
                     <div key={item.directorid} className={classes.datarow} 
-                    onClick={() => showFilms(item.directorid, item.film_ids)}> 
+                    onClick={() => showFilms(item.directorid)}>
                         <span>{(idx+1) + ((page-1)*itemsPerPage)}</span><b className={classes.directorname}> {item.directorname}</b><span className={classes.avg}>{item.avrg.toFixed(2)}</span><span className={classes.totals}>{item.totalfilms}</span><span className={classes.country}><img alt='flag' src={`/flags/${item.directorcountry.trim()}.png`}></img></span>
-                    {selectedDirectors.includes(item.directorid) && <div className={classes.postercontainer}>
-                        {allrecords.collection.filter((record)=>{return record.directorid === item.directorid}).map(item => 
-                            <div className={classes.posterlist} key={item.id}>
-                                <img alt='poster' src={`/assets/${item.poster}`}></img>
-                                <div className={classes.posterraiting}>{item.rating}</div>
-                                <div className={classes.postername} onClick={()=> {navigate(`/film/${item.id}`)}}>{item.title}</div>
+                    {selectedDirectors.includes(item.directorid) && <div className={classes.directorDetails}>
+                      {filmsLoading && <div>Cargando películas...</div>}
+                      {filmsError && <div role="alert">{filmsError}</div>}
+                      {!filmsLoading && !filmsError && <>
+                        <div className={classes.postercontainer}>
+                        {directorFilms.filter((record)=>{return record.directorid === item.directorid}).map(film =>
+                            <div className={classes.posterlist} key={film.id}>
+                                <img alt='poster' src={`/assets/${film.poster}`}></img>
+                                {film.rating !== null && film.rating !== undefined && <div className={classes.posterraiting}>{film.rating}</div>}
+                                <div className={classes.postername} onClick={(event)=> {event.stopPropagation(); navigate(`/film/${film.id}`)}}>{film.title}</div>
                             </div>)
                         }
-                </div>}
+                        </div>
+                        <DirectorTimeline
+                            films={directorFilms.filter((film) => film.directorid === item.directorid)}
+                            directorName={item.directorname}
+                        />
+                      </>}
+                    </div>}
                 </div>
                 )
                 }
